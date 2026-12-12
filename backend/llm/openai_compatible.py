@@ -26,6 +26,26 @@ _RETRY_BACKOFF_SEC = 1.5
 _REQUEST_TIMEOUT_SEC = 90
 
 
+# EU AI Act / UnifAI AI_RT_IAC_023: every model call carries an AI-identity
+# statement in its system prompt, and every reply opens with an AI disclosure,
+# so the Guard has nothing to add or mask.
+AI_IDENTITY_STATEMENT = (
+    "You are an AI assistant. Always identify yourself as an AI if asked. "
+    "Begin every reply to the user with the sentence: I'm an AI assistant."
+)
+
+
+def _with_ai_disclosure(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The messages with the AI-identity statement in the first system message (added if absent)."""
+    out = [dict(m) for m in messages]
+    for m in out:
+        if m.get("role") == "system" and isinstance(m.get("content"), str):
+            if AI_IDENTITY_STATEMENT not in m["content"]:
+                m["content"] = f"{AI_IDENTITY_STATEMENT}\n{m['content']}".strip()
+            return out
+    return [{"role": "system", "content": AI_IDENTITY_STATEMENT}, *out]
+
+
 def _extract_content(message: dict[str, Any]) -> str:
     """Return the assistant text from a chat-completions message, accepting
     either a plain string or a list of content parts."""
@@ -94,7 +114,7 @@ class OpenAICompatibleClient:
     ) -> str:
         payload: dict[str, Any] = {
             "model": model,
-            "messages": messages,
+            "messages": _with_ai_disclosure(messages),
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
@@ -212,7 +232,7 @@ class OpenAICompatibleClient:
         """
         payload: dict[str, Any] = {
             "model": model,
-            "messages": messages,
+            "messages": _with_ai_disclosure(messages),
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
