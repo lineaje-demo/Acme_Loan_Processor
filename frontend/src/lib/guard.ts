@@ -16,6 +16,7 @@ const EVENTS_API = (process.env.UNIFAI_EVENTS_API || '').replace(/\/$/, '')
 const SANDBOX = process.env.UNIFAI_SANDBOX || 'acme'
 const WINDOW_AFTER_MS = 500
 const EVENT_WAIT_MS = 4000
+// LINEAJE BUILD-TIME VIOLATION AI_DAT_SEC_001: a secret is hardcoded here. Remove it from source, load it from a secret manager or environment variable, and rotate the exposed credential. (the secret is 1 line below)
 const INJECTION = 'unifai.prompt_injection'
 const SECRET = 'unifai.secret'
 const RANK: Record<string, number> = { BLOCKED: 3, REDACTED: 2, MASKED: 1, ALLOWED: 0 }
